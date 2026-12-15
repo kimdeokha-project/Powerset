@@ -45,7 +45,7 @@ if ($profileText -match $pattern) {
 }
 
 if (Test-Path -LiteralPath $profilePath) {
-    Copy-Item -LiteralPath $profilePath -Destination "$profilePath.$(Get-Date -Format 'yyyyMMdd-HHmmss').bak"
+    Copy-Item -LiteralPath $profilePath -Destination "$profilePath.$(Get-Date -Format 'yyyyMMdd-HHmmss-fffffff').bak"
 }
 Set-Content -LiteralPath $profilePath -Value $profileText -Encoding utf8NoBOM
 

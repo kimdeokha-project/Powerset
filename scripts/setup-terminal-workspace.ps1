@@ -50,7 +50,7 @@ if ($profileText -match $pattern) {
 } else {
     $profileText = $profileText.TrimEnd() + "`r`n`r`n" + $block.Trim() + "`r`n"
 }
-$profileBackup = "$profilePath.$(Get-Date -Format 'yyyyMMdd-HHmmss').bak"
+$profileBackup = "$profilePath.$(Get-Date -Format 'yyyyMMdd-HHmmss-fffffff').bak"
 Copy-Item -LiteralPath $profilePath -Destination $profileBackup -ErrorAction SilentlyContinue
 Set-Content -LiteralPath $profilePath -Value $profileText -Encoding utf8NoBOM
 

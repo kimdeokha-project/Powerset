@@ -8,7 +8,7 @@ if (-not (Test-Path -LiteralPath $source)) {
 }
 
 New-Item -ItemType Directory -Path $target -Force | Out-Null
-$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fffffff'
 
 foreach ($name in 'yazi.toml','theme.toml') {
     $destination = Join-Path $target $name

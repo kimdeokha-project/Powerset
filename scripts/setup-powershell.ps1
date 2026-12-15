@@ -5,7 +5,7 @@ $profileDirectory = Split-Path -Parent $profilePath
 New-Item -ItemType Directory -Path $profileDirectory -Force | Out-Null
 
 if (Test-Path -LiteralPath $profilePath) {
-    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fffffff'
     Copy-Item -LiteralPath $profilePath -Destination "$profilePath.$stamp.bak"
 }
 
@@ -78,5 +78,28 @@ function profile { code $PROFILE }
 function clsall { Clear-Host }
 '@
 
-Set-Content -LiteralPath $profilePath -Value $profileContent -Encoding utf8NoBOM
+$profileText = if (Test-Path -LiteralPath $profilePath) { Get-Content -LiteralPath $profilePath -Raw } else { '' }
+$profileText = $profileText -replace "`r`n", "`n"
+$base = $profileContent.TrimEnd() -replace "`r`n", "`n"
+$block = "# >>> powerset >>>`n$base`n# <<< powerset <<<"
+$pattern = '(?ms)^# >>> powerset >>>\n.*?^# <<< powerset <<<$'
+$guardedPrompt = '    try { oh-my-posh init pwsh --config ''sonicboom_dark'' | Invoke-Expression } catch { Write-Warning "Oh My Posh setup failed: $_" }'
+$legacyBase = $base.Replace($guardedPrompt, '    oh-my-posh init pwsh --config ''sonicboom_dark'' | Invoke-Expression')
+$installedBase = @($base, $legacyBase) | Where-Object {
+    $profileText -ceq $_ -or $profileText.StartsWith("$_`n", [StringComparison]::Ordinal)
+} | Select-Object -First 1
+
+if ($profileText -match $pattern) {
+    $profileText = [regex]::Replace($profileText, $pattern, { $block })
+} elseif ($installedBase) {
+    # Migrate an unedited profile from a release that did not mark its base settings.
+    $profileText = $block + $profileText.Substring($installedBase.Length)
+} elseif ($profileText -match '(?m)^# PowerShell 7 profile$') {
+    Write-Warning 'The original powerset profile has local edits. Its base settings were preserved.'
+    return
+} else {
+    $profileText = (@($profileText.TrimEnd(), $block) | Where-Object { $_ }) -join "`n`n"
+}
+
+Set-Content -LiteralPath $profilePath -Value $profileText.TrimEnd() -Encoding utf8NoBOM
 Write-Output "Configured: $profilePath"

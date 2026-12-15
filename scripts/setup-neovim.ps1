@@ -20,7 +20,7 @@ if (-not (Test-Path -LiteralPath $source)) {
 }
 
 if (Test-Path -LiteralPath $target) {
-    $backup = "$target.$(Get-Date -Format 'yyyyMMdd-HHmmss').bak"
+    $backup = "$target.$(Get-Date -Format 'yyyyMMdd-HHmmss-fffffff').bak"
     Copy-Item -LiteralPath $target -Destination $backup -Recurse
     Write-Host "Backed up existing Neovim configuration to $backup"
 }

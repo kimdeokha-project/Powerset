@@ -1,14 +1,9 @@
 $ErrorActionPreference = 'Stop'
 
-$candidates = @(
-    (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json'),
-    (Join-Path $env:LOCALAPPDATA 'Packages\Microsoft.WindowsTerminalPreview_8wekyb3d8bbwe\LocalState\settings.json'),
-    (Join-Path $env:LOCALAPPDATA 'Microsoft\Windows Terminal\settings.json')
-)
-$settingsPath = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-if (-not $settingsPath) { throw "Windows Terminal settings.json not found. Start Windows Terminal once, then retry." }
+$settingsHelper = Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Powerset\Get-TerminalSettingsPath.ps1'
+$settingsPath = & $settingsHelper -Initialize
 
-$stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+$stamp = Get-Date -Format 'yyyyMMdd-HHmmss-fffffff'
 Copy-Item -LiteralPath $settingsPath -Destination "$settingsPath.$stamp.bak"
 $settings = Get-Content -LiteralPath $settingsPath -Raw | ConvertFrom-Json
 

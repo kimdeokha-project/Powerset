@@ -1,6 +1,29 @@
-# PowerShell & Windows Terminal Setting
+# powerset
 
 Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나의 흐름으로 사용하는 개인 개발환경 설정입니다.
+
+## 빠른 설치 및 업데이트
+
+[최신 powerset ZIP 다운로드](https://github.com/kimdeokha-project/powershell-setting/archive/refs/heads/main.zip)
+
+ZIP의 압축을 푼 뒤 용도에 맞는 파일을 더블클릭합니다. Windows에 WinGet(App Installer)이 필요합니다.
+
+| 상황 | 실행할 파일 | 동작 |
+|---|---|---|
+| 처음 설치 | `Install-Powerset.cmd` | 필요한 도구를 준비하고 최신 환경을 구성 |
+| 기존 설치 업데이트 | `Update-Powerset.cmd` | 빠진 도구만 설치하고 프로젝트 설정을 최신본으로 적용 |
+
+업데이트는 PowerShell·Windows Terminal·Yazi·Neovim 설정을 백업하고 프로젝트가 관리하는 항목을 갱신합니다. 이미 설치된 패키지의 버전은 유지합니다. 직접 편집한 구버전 PowerShell 프로필 본문은 보존합니다. 저장소에서 제공하는 Neovim·Yazi 파일이나 powerset 단축키를 직접 수정했다면 백업에서 변경분을 확인할 수 있습니다.
+
+완료 후 Windows Terminal의 PowerShell 7 탭을 다시 열고 다음 명령을 사용합니다.
+
+```powershell
+powerset --help
+powerset keys       # Windows Terminal에 적용된 단축키
+powerset doctor     # 주요 실행 파일이 현재 탭에서 보이는지 확인
+```
+
+Neovim을 사용하려면 `nvim`을 한 번 실행해 초기 플러그인 설치를 완료합니다.
 
 ## 포함 기능
 
@@ -96,19 +119,25 @@ Get-Command gst,gtree,gfiles,y,z -ErrorAction SilentlyContinue
 
 PowerShell의 현재 호스트 프로필과 스크립트의 대상 경로가 다른 경우 사용자 설정이 반영되지 않을 수 있습니다. Windows Terminal 설정 경로는 설치 방식에 따라 달라질 수 있으므로 `settings.json` 존재 여부도 확인하세요.
 
-## 설치
+## PowerShell에서 직접 설치
 
 저장소를 복제합니다.
 
 ```powershell
-git clone https://github.com/kimdeokha-project/powershell-setting.git
-cd powershell-setting
+git clone https://github.com/kimdeokha-project/powershell-setting.git powerset
+cd powerset
 ```
 
 전체 환경을 한 번에 설치합니다. PowerShell 7에서 실행해야 하며, 기존 프로필과 터미널 설정은 백업됩니다.
 
 ```powershell
 pwsh -NoProfile -File .\install.ps1
+```
+
+이미 설치한 환경에 최신 설정을 적용하는 명령은 다음과 같습니다.
+
+```powershell
+pwsh -NoProfile -File .\install.ps1 -Update
 ```
 
 아래 개별 설치 명령은 필요한 구성만 다시 적용할 때 사용합니다.
@@ -289,9 +318,12 @@ codex
 ## 저장소 구조
 
 ```text
-powershell-setting/
+powerset/
 ├─ README.md
+├─ Install-Powerset.cmd
+├─ Update-Powerset.cmd
 ├─ install.ps1
+├─ modules/Powerset/
 ├─ config/
 │  ├─ nvim/
 │  └─ yazi/
