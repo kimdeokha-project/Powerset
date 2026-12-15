@@ -36,6 +36,9 @@ require("lazy").setup({
     lazy = false,
     version = false,
   },
+  -- Limit concurrent Git work so first-time plugin clones can finish on Windows.
+  concurrency = 4,
+  git = { timeout = 300 },
   install = { colorscheme = { "tokyonight", "habamax" } },
   checker = { enabled = true, notify = false },
   change_detection = { notify = false },

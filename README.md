@@ -133,7 +133,7 @@ Neovim과 LazyVim 설정을 설치합니다.
 pwsh -NoProfile -File .\scripts\setup-neovim.ps1
 ```
 
-터미널을 다시 시작한 뒤 `nvim`을 처음 실행하면 LazyVim 플러그인이 자동 설치됩니다.
+터미널을 다시 시작한 뒤 `nvim`을 처음 실행하면 LazyVim이 플러그인을 내려받고 Tree-sitter가 문법 파서를 빌드합니다. 설치가 끝날 때까지 Neovim을 열어 둡니다.
 
 ## 단축키
 
