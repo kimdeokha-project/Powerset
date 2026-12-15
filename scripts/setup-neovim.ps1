@@ -3,11 +3,13 @@ $ErrorActionPreference = 'Stop'
 
 Install-WingetPackage 'Neovim.Neovim'
 Install-WingetPackage 'JesseDuffield.lazygit'
-Install-WingetPackage 'zig.zig'
-# nvim-treesitter main requires a working C compiler.
-if (-not (Get-Command gcc,clang,cl -ErrorAction SilentlyContinue)) {
+Install-WingetPackage 'tree-sitter.tree-sitter-cli'
+# LazyVim detects GCC and MSVC for Tree-sitter on Windows.
+if (-not (Get-Command gcc,cl -ErrorAction SilentlyContinue)) {
     Install-WingetPackage 'BrechtSanders.WinLibs.POSIX.UCRT'
-    Write-Warning 'Restart terminal to refresh PATH, then run :checkhealth nvim-treesitter.'
+}
+if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+    Install-WingetPackage 'OpenJS.NodeJS.LTS'
 }
 
 $source = Join-Path (Split-Path -Parent $PSScriptRoot) 'config\nvim'

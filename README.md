@@ -37,6 +37,8 @@ winget install --id JanDeDobbeleer.OhMyPosh --exact --source winget
 
 설치 후 Windows Terminal의 PowerShell 7 탭에서 나머지 명령을 실행합니다.
 
+프롬프트나 Neovim의 아이콘이 깨지면 `oh-my-posh font install meslo`를 실행하고 Windows Terminal의 **설정 → PowerShell → 모양 → 글꼴**에서 `MesloLGS Nerd Font Mono`를 선택합니다.
+
 ## 설치 문제 해결: 도구가 없거나 프롬프트가 기본 모양일 때
 
 **PowerShell 7 설치와 환경설정 완료는 별개입니다.** `$PROFILE` 파일이 존재하더라도 eza/Yazi/Neovim 등의 도구가 설치됐다는 뜻은 아닙니다. 특히 `install.ps1`의 도구 설치 단계에서 winget이 실패하면 뒤 단계는 실행되지 않을 수 있습니다.
@@ -75,7 +77,9 @@ winget install --id 7zip.7zip --exact --source winget
 winget install --id jqlang.jq --exact --source winget
 winget install --id Neovim.Neovim --exact --source winget
 winget install --id JesseDuffield.lazygit --exact --source winget
-winget install --id zig.zig --exact --source winget
+winget install --id tree-sitter.tree-sitter-cli --exact --source winget
+winget install --id BrechtSanders.WinLibs.POSIX.UCRT --exact --source winget
+winget install --id OpenJS.NodeJS.LTS --exact --source winget
 ```
 
 스크립트는 이제 공통 `scripts/install-winget-package.ps1` 함수를 사용하며, `--source winget`을 지정하고 이미 설치된 패키지를 확인합니다.
@@ -136,15 +140,16 @@ pwsh -NoProfile -File .\scripts\setup-neovim.ps1
 | 기능 | 단축키 |
 |---|---|
 | 새 탭 | `Ctrl+T` |
-| 좌우 분할 | `Ctrl+Shift+\` |
-| 상하 분할 | `Ctrl+Shift+-` |
+| 좌우 분할 | `Alt+\` |
+| 상하 분할 | `Alt+-` |
 | 패널 닫기 | `Ctrl+W` |
-| 패널 이동 | `Ctrl+Shift+H/J/K/L` |
+| 패널 이동 | `Alt+H/J/K/L` |
 | 패널 크기 조절 | `Alt+Shift+H/J/K/L` |
 | 자동 방향 분할 | `Alt+Shift+D` |
 | 현재 패널 확대/복원 | `Ctrl+Shift+Enter` |
 
 `H/J/K/L` 방향은 Vim과 동일하게 왼쪽/아래/위/오른쪽입니다.
+Windows Terminal이 이 키를 먼저 처리하므로 PowerShell에서 `Alt+H`, `Alt+L`, `Alt+-`에 배정된 PSReadLine 기능은 해당 키로 호출할 수 없습니다.
 
 ## 파일 탐색과 디렉터리 이동
 
@@ -254,10 +259,9 @@ pwsh -NoProfile -File .\scripts\update-terminal-keybindings.ps1
 
 ## Neovim 첫 실행 오류 해결
 
-- `williamboman/mason.nvim`은 `mason-org/mason.nvim`으로 이름이 변경되었습니다. 이 저장소는 `config/nvim/lua/plugins/mason.lua`에서 새 이름을 지정합니다.
-- 최신 nvim-treesitter `main`은 C 컴파일러가 필요합니다. `setup-neovim.ps1`은 gcc/clang/cl 명령이 없을 때 WinLibs 설치를 시도합니다.
-- 설치 직후 PATH가 반영되지 않았으면 Windows Terminal을 재시작한 뒤 `gcc --version`, `nvim` 및 `:checkhealth nvim-treesitter`로 확인합니다.
-- 이미 설치된 오래된 Mason 플러그인이 경고를 내면 Neovim에서 `:Lazy sync`를 실행하세요. 동기화 후에도 계속되면 설치된 플러그인 명세/lockfile을 확인하세요.
+- `setup-neovim.ps1`은 `tree-sitter` CLI를 설치합니다. `gcc`나 `cl`이 없으면 WinLibs GCC를 설치하고, `npm`이 없으면 Pyright 및 다른 언어 서버 설치에 필요한 Node.js LTS를 설치합니다. .NET 개발에 Mason의 .NET 도구를 사용하려면 [.NET SDK](https://dotnet.microsoft.com/download)도 설치합니다.
+- 설치 후 Windows Terminal을 완전히 닫았다가 다시 엽니다. `tree-sitter --version`으로 CLI를 확인하고 Neovim에서 `:checkhealth lazyvim nvim-treesitter`를 실행합니다.
+- 이전 설치에서 업그레이드할 때는 `:Lazy sync`로 플러그인을 동기화하고 Neovim을 다시 열어 `:TSUpdate`를 실행합니다. 언어 도구 설치 상태는 `:Mason`에서 확인합니다.
 
 ## Codex CLI 입력 문제 해결 (Windows)
 
