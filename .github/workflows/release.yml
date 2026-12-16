@@ -10,20 +10,25 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@v6
+      - name: Install Inno Setup
+        run: choco install innosetup --version=6.7.1 --yes --no-progress
       - name: Package and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -euo pipefail
-          version=$(cat .github/release-version)
-          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          mkdir dist
-          cp Powerset.bat dist/Powerset.bat
-          cp Powerset.bat dist/Powerset.cmd
-          git archive --format=zip --output=dist/Powerset.zip HEAD \
+          $version = (Get-Content .github/release-version -Raw).Trim()
+          if ($version -cnotmatch '^v[0-9]+\.[0-9]+\.[0-9]+$') { throw "Invalid release version: $version" }
+          $dist = New-Item -ItemType Directory -Path dist
+          Copy-Item Powerset.bat dist/Powerset.bat
+          Copy-Item Powerset.bat dist/Powerset.cmd
+          $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+          & $compiler "/O$($dist.FullName)" "/DPowersetVersion=$($version.Substring(1))" installer/Powerset.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git archive --format=zip --output=dist/Powerset.zip HEAD `
             README.md Powerset.bat Install-Powerset.cmd Update-Powerset.cmd install.ps1 config modules scripts
-          gh release create "$version" dist/Powerset.bat dist/Powerset.cmd dist/Powerset.zip \
-            --target "$GITHUB_SHA" --title "Powerset $version" --generate-notes --latest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gh release create $version dist/Powerset-Setup.exe dist/Powerset.bat dist/Powerset.cmd dist/Powerset.zip `
+            --target $env:GITHUB_SHA --title "Powerset $version" --generate-notes --latest
