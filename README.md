@@ -18,7 +18,7 @@ Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나
 3. PowerShell 7에서 프로필과 Git 트리 도구를 구성한 뒤 Yazi와 검색 도구, Windows Terminal 단축키와 글꼴, Neovim과 LazyVim 설정을 차례대로 적용합니다.
 4. 설치가 완료되면 Windows Terminal을 다시 열고 PowerShell 7 탭에서 `nvim`을 한 번 실행합니다. LazyVim 플러그인과 Tree-sitter 파서는 이때 설치됩니다.
 
-단계가 실패하면 CMD 창에 오류를 표시하고 종료 코드를 반환합니다. ZIP을 이미 풀었다면 같은 설치는 `Install-Powerset.cmd`, 업데이트는 `Update-Powerset.cmd`로 시작할 수 있습니다.
+WinGet 원본 갱신이 실패하면 기존 원본으로 설치를 시도합니다. 패키지 설치에 실패하면 한 번 재시도하고, 그래도 실패하면 나머지 패키지와 설정을 계속 처리합니다. PowerShell 7을 실행할 수 없으면 PowerShell 설정 단계는 건너뜁니다. 마지막에 완료하지 못한 항목을 CMD에 표시하므로 원인을 해결한 뒤 같은 CMD를 다시 실행할 수 있습니다. ZIP을 이미 풀었다면 설치는 `Install-Powerset.cmd`, 업데이트는 `Update-Powerset.cmd`로 시작할 수 있습니다.
 
 업데이트는 PowerShell·Windows Terminal·Yazi·Neovim 설정을 백업하고 프로젝트가 관리하는 항목을 갱신합니다. 이미 설치된 패키지의 버전은 유지합니다. 직접 편집한 구버전 PowerShell 프로필 본문은 보존합니다. 저장소에서 제공하는 Neovim·Yazi 파일이나 powerset 단축키를 직접 수정했다면 백업에서 변경분을 확인할 수 있습니다.
 
@@ -69,7 +69,7 @@ winget install --id JanDeDobbeleer.OhMyPosh --exact --source winget
 
 ## 설치 문제 해결: 도구가 없거나 프롬프트가 기본 모양일 때
 
-**PowerShell 7 설치와 환경설정 완료는 별개입니다.** `$PROFILE` 파일이 존재하더라도 eza/Yazi/Neovim 등의 도구가 설치됐다는 뜻은 아닙니다. 특히 `install.ps1`의 도구 설치 단계에서 winget이 실패하면 뒤 단계는 실행되지 않을 수 있습니다.
+CMD 마지막에 표시되는 실패 항목을 확인하세요. `$PROFILE` 파일이 생성된 뒤에도 eza, Yazi, Neovim 등의 패키지는 추가 설치가 필요할 수 있습니다.
 
 ### 1. 현재 환경 확인
 

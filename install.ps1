@@ -1,27 +1,43 @@
-param([switch]$Update)
+param([switch]$Update, [switch]$PrerequisitesAttempted)
 
 $ErrorActionPreference = 'Stop'
 
 $scripts = Join-Path $PSScriptRoot 'scripts'
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Run this installer with PowerShell 7 (pwsh).' }
-if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is required. Run Install-Powerset.cmd or Update-Powerset.cmd first.' }
-
 . (Join-Path $scripts 'install-winget-package.ps1')
+$powersetFailures = [Collections.Generic.List[string]]::new()
 if ($Update) { Write-Host 'Updating the Powerset configuration ...' -ForegroundColor Cyan }
-Install-WingetPackage 'JanDeDobbeleer.OhMyPosh'
-& (Join-Path $scripts 'setup-powershell.ps1')
-& (Join-Path $scripts 'setup-git-tree.ps1')
-& (Join-Path $scripts 'setup-terminal-workspace.ps1')
-& (Join-Path $scripts 'setup-terminal-font.ps1')
-& (Join-Path $scripts 'setup-neovim.ps1')
+if (-not $PrerequisitesAttempted) { Install-WingetPackage 'JanDeDobbeleer.OhMyPosh' }
 
-$modules = Join-Path (Split-Path -Parent $PROFILE.CurrentUserAllHosts) 'Modules'
-New-Item -ItemType Directory -Path $modules -Force | Out-Null
-Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'modules\Powerset') -Destination $modules -Recurse -Force
-Get-ChildItem -LiteralPath (Join-Path $modules 'Powerset') -File | Unblock-File
+foreach ($step in 'setup-powershell.ps1', 'setup-git-tree.ps1', 'setup-terminal-workspace.ps1',
+    'setup-terminal-font.ps1', 'setup-neovim.ps1') {
+    try {
+        & (Join-Path $scripts $step)
+    } catch {
+        $message = "${step}: $($_.Exception.Message)"
+        $powersetFailures.Add($message)
+        Write-Warning $message
+    }
+}
+
+try {
+    $modules = Join-Path (Split-Path -Parent $PROFILE.CurrentUserAllHosts) 'Modules'
+    New-Item -ItemType Directory -Path $modules -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'modules\Powerset') -Destination $modules -Recurse -Force
+    Get-ChildItem -LiteralPath (Join-Path $modules 'Powerset') -File | Unblock-File
+} catch {
+    $powersetFailures.Add("Powerset module: $($_.Exception.Message)")
+}
+
+if ($powersetFailures.Count) {
+    Write-Warning 'Incomplete configuration steps:'
+    $powersetFailures | ForEach-Object { Write-Warning "  $_" }
+    Write-Host 'Run Powerset again to retry missing packages and configuration.'
+    exit 1
+}
 
 Write-Host ''
-Write-Host 'powerset setup is complete.' -ForegroundColor Green
+Write-Host 'Powerset configuration applied.' -ForegroundColor Green
 Write-Host 'Close all Windows Terminal windows and open a new one.'
 Write-Host 'In PowerShell 7, run powerset --help or powerset keys.'
 Write-Host 'Then run nvim once to install LazyVim plugins.'
