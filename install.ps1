@@ -14,6 +14,7 @@ Install-WingetPackage 'JanDeDobbeleer.OhMyPosh'
 & (Join-Path $scripts 'setup-powershell.ps1')
 & (Join-Path $scripts 'setup-git-tree.ps1')
 & (Join-Path $scripts 'setup-terminal-workspace.ps1')
+& (Join-Path $scripts 'setup-terminal-font.ps1')
 & (Join-Path $scripts 'setup-neovim.ps1')
 
 $modules = Join-Path (Split-Path -Parent $PROFILE.CurrentUserAllHosts) 'Modules'
