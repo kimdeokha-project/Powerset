@@ -8,21 +8,27 @@ if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
     throw 'Extract the full powerset ZIP before running the launcher.'
 }
 
-if (-not (Get-Command pwsh.exe -ErrorAction SilentlyContinue)) {
-    Install-WingetPackage 'Microsoft.PowerShell'
+if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) {
+    throw 'WinGet is required. Install or repair Microsoft App Installer, then run Powerset again.'
 }
-if (-not (Get-Command git.exe -ErrorAction SilentlyContinue)) {
-    Install-WingetPackage 'Git.Git'
-}
-if (-not (Get-AppxPackage -Name 'Microsoft.WindowsTerminal*') -and
-    -not (Get-Command wt.exe -ErrorAction SilentlyContinue)) {
-    Install-WingetPackage 'Microsoft.WindowsTerminal'
-}
+Write-Host 'Updating the WinGet source ...' -ForegroundColor Cyan
+& winget.exe source update --name winget --disable-interactivity
+if ($LASTEXITCODE -ne 0) { throw "WinGet source update failed (exit $LASTEXITCODE)." }
+
+Install-WingetPackage 'Microsoft.PowerShell'
+Install-WingetPackage 'Microsoft.WindowsTerminal'
+Install-WingetPackage 'JanDeDobbeleer.OhMyPosh'
+Install-WingetPackage 'Git.Git'
 
 # Pick up PATH changes from WinGet before starting PowerShell 7.
 $env:Path = @($env:Path; [Environment]::GetEnvironmentVariable('Path', 'Machine');
     [Environment]::GetEnvironmentVariable('Path', 'User')) -join ';'
-$pwsh = Get-Command pwsh.exe -ErrorAction Stop
+$pwsh = Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe'
+if (-not (Test-Path -LiteralPath $pwsh -PathType Leaf)) {
+    $command = Get-Command pwsh.exe -ErrorAction SilentlyContinue
+    if (-not $command) { throw 'PowerShell 7 was installed but pwsh.exe could not be found.' }
+    $pwsh = $command.Source
+}
 [string[]]$installerArgs = if ($Update) { '-Update' }
-& $pwsh.Source -NoLogo -NoProfile -ExecutionPolicy Bypass -File $installer @installerArgs
+& $pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File $installer @installerArgs
 exit $LASTEXITCODE

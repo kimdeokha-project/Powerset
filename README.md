@@ -6,12 +6,19 @@ Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나
 
 [Powerset.cmd 다운로드](https://github.com/kimdeokha-project/Powerset/releases/latest/download/Powerset.cmd)
 
-다운로드한 `Powerset.cmd`를 더블클릭합니다. 실행기가 최신 릴리스의 설정 파일을 자동으로 내려받고 압축을 풉니다. Windows에 WinGet(App Installer)이 필요합니다.
+다운로드한 `Powerset.cmd`를 더블클릭합니다. Windows에 WinGet(App Installer)이 필요합니다. CMD는 Windows 기본 PowerShell에서 시작하므로 PowerShell 7을 미리 설치할 필요가 없습니다.
 
 | 상황 | 선택 | 동작 |
 |---|---|---|
 | 처음 설치 | `1` Install | 필요한 도구를 준비하고 최신 환경을 구성 |
 | 기존 설치 업데이트 | `2` Update | 빠진 도구만 설치하고 프로젝트 설정을 최신본으로 적용 |
+
+1. 최신 릴리스의 `Powerset.zip`을 내려받고 압축을 풉니다.
+2. WinGet의 `winget` 원본을 갱신합니다. PowerShell 7, Windows Terminal, Oh My Posh, Git for Windows를 순서대로 확인하고 빠진 패키지를 설치합니다.
+3. PowerShell 7에서 프로필과 Git 트리 도구를 구성한 뒤 Yazi와 검색 도구, Windows Terminal 단축키와 글꼴, Neovim과 LazyVim 설정을 차례대로 적용합니다.
+4. 설치가 완료되면 Windows Terminal을 다시 열고 PowerShell 7 탭에서 `nvim`을 한 번 실행합니다. LazyVim 플러그인과 Tree-sitter 파서는 이때 설치됩니다.
+
+단계가 실패하면 CMD 창에 오류를 표시하고 종료 코드를 반환합니다. ZIP을 이미 풀었다면 같은 설치는 `Install-Powerset.cmd`, 업데이트는 `Update-Powerset.cmd`로 시작할 수 있습니다.
 
 업데이트는 PowerShell·Windows Terminal·Yazi·Neovim 설정을 백업하고 프로젝트가 관리하는 항목을 갱신합니다. 이미 설치된 패키지의 버전은 유지합니다. 직접 편집한 구버전 PowerShell 프로필 본문은 보존합니다. 저장소에서 제공하는 Neovim·Yazi 파일이나 powerset 단축키를 직접 수정했다면 백업에서 변경분을 확인할 수 있습니다.
 
@@ -22,8 +29,6 @@ powerset --help
 powerset keys       # Windows Terminal에 적용된 단축키
 powerset doctor     # 주요 실행 파일이 현재 탭에서 보이는지 확인
 ```
-
-Neovim을 사용하려면 `nvim`을 한 번 실행해 초기 플러그인 설치를 완료합니다.
 
 ## 포함 기능
 

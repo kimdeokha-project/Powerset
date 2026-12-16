@@ -6,10 +6,8 @@ $scripts = Join-Path $PSScriptRoot 'scripts'
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Run this installer with PowerShell 7 (pwsh).' }
 if (-not (Get-Command git -ErrorAction SilentlyContinue)) { throw 'Git is required. Run Install-Powerset.cmd or Update-Powerset.cmd first.' }
 
-# Applies to the shared WinGet helper in this script and the component installers.
-if ($Update) { $PSDefaultParameterValues = @{ 'Install-WingetPackage:SkipInstalled' = $true } }
-
 . (Join-Path $scripts 'install-winget-package.ps1')
+if ($Update) { Write-Host 'Updating the Powerset configuration ...' -ForegroundColor Cyan }
 Install-WingetPackage 'JanDeDobbeleer.OhMyPosh'
 & (Join-Path $scripts 'setup-powershell.ps1')
 & (Join-Path $scripts 'setup-git-tree.ps1')

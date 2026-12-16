@@ -7,6 +7,7 @@ if not "%POWERSET_MODE%"=="1" if not "%POWERSET_MODE%"=="2" exit /b 0
 
 "%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command ^
     "$ErrorActionPreference = 'Stop';" ^
+    "if (-not (Get-Command winget.exe -ErrorAction SilentlyContinue)) { throw 'WinGet is required. Install or repair Microsoft App Installer, then run Powerset again.' };" ^
     "$tempRoot = (Get-Item -LiteralPath ([IO.Path]::GetTempPath())).FullName;" ^
     "$work = Join-Path $tempRoot ('Powerset-' + [guid]::NewGuid().ToString('N'));" ^
     "New-Item -ItemType Directory -Path $work | Out-Null;" ^
