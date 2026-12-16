@@ -1,17 +1,17 @@
-# powerset
+# Powerset
 
 Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나의 흐름으로 사용하는 개인 개발환경 설정입니다.
 
 ## 빠른 설치 및 업데이트
 
-[최신 powerset ZIP 다운로드](https://github.com/kimdeokha-project/powershell-setting/archive/refs/heads/main.zip)
+[Powerset.cmd 다운로드](https://github.com/kimdeokha-project/Powerset/releases/latest/download/Powerset.cmd)
 
-ZIP의 압축을 푼 뒤 용도에 맞는 파일을 더블클릭합니다. Windows에 WinGet(App Installer)이 필요합니다.
+다운로드한 `Powerset.cmd`를 더블클릭합니다. 실행기가 최신 릴리스의 설정 파일을 자동으로 내려받고 압축을 풉니다. Windows에 WinGet(App Installer)이 필요합니다.
 
-| 상황 | 실행할 파일 | 동작 |
+| 상황 | 선택 | 동작 |
 |---|---|---|
-| 처음 설치 | `Install-Powerset.cmd` | 필요한 도구를 준비하고 최신 환경을 구성 |
-| 기존 설치 업데이트 | `Update-Powerset.cmd` | 빠진 도구만 설치하고 프로젝트 설정을 최신본으로 적용 |
+| 처음 설치 | `1` Install | 필요한 도구를 준비하고 최신 환경을 구성 |
+| 기존 설치 업데이트 | `2` Update | 빠진 도구만 설치하고 프로젝트 설정을 최신본으로 적용 |
 
 업데이트는 PowerShell·Windows Terminal·Yazi·Neovim 설정을 백업하고 프로젝트가 관리하는 항목을 갱신합니다. 이미 설치된 패키지의 버전은 유지합니다. 직접 편집한 구버전 PowerShell 프로필 본문은 보존합니다. 저장소에서 제공하는 Neovim·Yazi 파일이나 powerset 단축키를 직접 수정했다면 백업에서 변경분을 확인할 수 있습니다.
 
@@ -124,8 +124,8 @@ PowerShell의 현재 호스트 프로필과 스크립트의 대상 경로가 다
 저장소를 복제합니다.
 
 ```powershell
-git clone https://github.com/kimdeokha-project/powershell-setting.git powerset
-cd powerset
+git clone https://github.com/kimdeokha-project/Powerset.git
+cd Powerset
 ```
 
 전체 환경을 한 번에 설치합니다. PowerShell 7에서 실행해야 하며, 기존 프로필과 터미널 설정은 백업됩니다.
@@ -315,11 +315,22 @@ codex
 
 복구하려면 터미널을 종료하고 원하는 백업 파일을 원래 파일명으로 복사합니다.
 
+## 새 릴리스 만들기
+
+배포할 커밋을 체크아웃하고 아래 명령으로 `Powerset.zip`을 만듭니다.
+
+```powershell
+git archive --format=zip --output="$env:TEMP\Powerset.zip" HEAD README.md Install-Powerset.cmd Update-Powerset.cmd install.ps1 config modules scripts
+```
+
+같은 커밋에 버전 태그를 지정하고 [GitHub Releases](https://github.com/kimdeokha-project/Powerset/releases)에 `Powerset.cmd`와 `Powerset.zip`을 첨부합니다. 실행기는 최신 릴리스에서 `Powerset.zip`을 찾습니다.
+
 ## 저장소 구조
 
 ```text
-powerset/
+Powerset/
 ├─ README.md
+├─ Powerset.cmd
 ├─ Install-Powerset.cmd
 ├─ Update-Powerset.cmd
 ├─ install.ps1

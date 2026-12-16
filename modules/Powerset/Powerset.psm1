@@ -2,14 +2,14 @@ function powerset {
     switch ($args[0]) {
         { $_ -in $null, 'help', '--help', '-h' } {
             @'
-powerset — Windows development environment
+Powerset — Windows development environment
 
   powerset --help   Show this help
   powerset keys     Show configured Windows Terminal shortcuts
   powerset doctor   Check whether required commands are available
 
-Install-Powerset.cmd sets up a new computer.
-Update-Powerset.cmd applies the latest settings from an extracted powerset ZIP.
+Download Powerset.cmd from the latest GitHub release.
+Choose Install for a new computer or Update for an existing setup.
 '@
         }
         'keys' {
