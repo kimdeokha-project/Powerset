@@ -4,6 +4,10 @@ $ErrorActionPreference = 'Stop'
 
 $scripts = Join-Path $PSScriptRoot 'scripts'
 if ($PSVersionTable.PSVersion.Major -lt 7) { throw 'Run this installer with PowerShell 7 (pwsh).' }
+$env:Path = (@($env:Path -split ';') + @(
+    [Environment]::GetEnvironmentVariable('Path', 'Machine') -split ';'
+    [Environment]::GetEnvironmentVariable('Path', 'User') -split ';'
+) | Where-Object { $_ } | Select-Object -Unique) -join ';'
 . (Join-Path $scripts 'install-winget-package.ps1')
 $powersetFailures = [Collections.Generic.List[string]]::new()
 if ($Update) { Write-Host 'Updating the Powerset configuration ...' -ForegroundColor Cyan }
