@@ -1,5 +1,15 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if defined POWERSET_SETUP_SHELL goto :setup
+set "POWERSET_SETUP_SHELL=1"
+set "reinstallArg="
+if /i "%~1"=="--reinstall-packages" set "reinstallArg=--reinstall-packages"
+rem Keep the console available even if setup exits before reaching :finish.
+"%ComSpec%" /d /s /k ""%~f0" %reinstallArg%"
+exit /b %errorlevel%
+
+:setup
+set "POWERSET_SETUP_SHELL="
 set "POWERSET_REINSTALL_PACKAGES="
 if /i "%~1"=="--reinstall-packages" set "POWERSET_REINSTALL_PACKAGES=1"
 echo Powerset
@@ -79,12 +89,10 @@ if defined originalCodePage chcp %originalCodePage% > nul
 if "%failed%"=="0" echo Powerset finished. Reopen Windows Terminal and run nvim once.
 if "%failed%"=="1" echo Powerset finished with incomplete steps.
 echo Full setup log: "%log%"
-pause
 exit /b %failed%
 
 :work_failed
 echo Could not create the setup directory "%work%".
-pause
 exit /b 1
 
 :package
