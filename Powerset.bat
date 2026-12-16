@@ -67,7 +67,11 @@ echo Could not download or extract Powerset.zip.
 set "failed=1"
 
 :finish
+rem PowerShell and WinGet write UTF-8 to the redirected log.
+for /f "tokens=2 delims=:" %%A in ('chcp') do for /f %%B in ("%%A") do set "originalCodePage=%%B"
+chcp 65001 > nul
 type "%log%"
+if defined originalCodePage chcp %originalCodePage% > nul
 if "%failed%"=="0" echo Powerset finished. Reopen Windows Terminal and run nvim once.
 if "%failed%"=="1" echo Powerset finished with incomplete steps. See "%log%".
 pause

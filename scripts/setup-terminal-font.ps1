@@ -1,5 +1,6 @@
 $ErrorActionPreference = 'Stop'
 $face = 'Cascadia Code NF'
+$size = 11
 $registry = 'HKCU:\Software\Microsoft\Windows NT\CurrentVersion\Fonts'
 $fontDirectory = Join-Path $env:LOCALAPPDATA 'Microsoft\Windows\Fonts'
 $styles = [ordered]@{ Regular = 'Regular'; Bold = 'Bold'; Italic = 'Italic'; BoldItalic = 'Bold Italic' }
@@ -45,10 +46,10 @@ if (-not $profile) {
     $settings.profiles.list += $profile
 }
 $profile.font ??= @{}
-if ($profile.font.face -ne $face -or $profile.font.size -ne 12) {
+if ($profile.font.face -ne $face -or $profile.font.size -ne $size) {
     Copy-Item -LiteralPath $path -Destination "$path.$(Get-Date -Format 'yyyyMMdd-HHmmss-fffffff').bak"
     $profile.font.face = $face
-    $profile.font.size = 12
+    $profile.font.size = $size
     $settings | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath $path -Encoding utf8NoBOM
 }
-Write-Host 'Cascadia Code NF (12 pt) configured for the Windows Terminal PowerShell profile.'
+Write-Host "$face ($size pt) configured for the Windows Terminal PowerShell profile."

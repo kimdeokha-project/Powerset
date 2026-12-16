@@ -65,7 +65,7 @@ winget install --id JanDeDobbeleer.OhMyPosh --exact --source winget
 
 설치 후 Windows Terminal의 PowerShell 7 탭에서 나머지 명령을 실행합니다.
 
-설치와 업데이트는 현재 사용자에게 Microsoft의 `Cascadia Code NF`를 설치하고 Windows Terminal의 PowerShell 7 프로필에 12pt로 적용합니다. 설치 후 Windows Terminal을 완전히 닫았다 다시 엽니다. 새 글꼴이 아직 보이지 않으면 Windows에서 로그아웃한 뒤 다시 로그인합니다.
+설치와 업데이트는 현재 사용자에게 Microsoft의 `Cascadia Code NF`를 설치하고 Windows Terminal의 PowerShell 7 프로필에 11pt로 적용합니다. 설치 후 Windows Terminal을 완전히 닫았다 다시 엽니다. 새 글꼴이 아직 보이지 않으면 Windows에서 로그아웃한 뒤 다시 로그인합니다.
 
 ## 설치 문제 해결: 도구가 없거나 프롬프트가 기본 모양일 때
 

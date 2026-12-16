@@ -1,0 +1,29 @@
+name: Publish Powerset
+
+on:
+  push:
+    branches: [main]
+    paths: [.github/release-version]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Package and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(cat .github/release-version)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir dist
+          cp Powerset.bat dist/Powerset.bat
+          cp Powerset.bat dist/Powerset.cmd
+          git archive --format=zip --output=dist/Powerset.zip HEAD \
+            README.md Powerset.bat Install-Powerset.cmd Update-Powerset.cmd install.ps1 config modules scripts
+          gh release create "$version" dist/Powerset.bat dist/Powerset.cmd dist/Powerset.zip \
+            --target "$GITHUB_SHA" --title "Powerset $version" --generate-notes --latest
