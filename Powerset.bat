@@ -13,6 +13,9 @@ mkdir "%work%"
 if errorlevel 1 goto :work_failed
 set "log=%work%\setup.log"
 set "failed=0"
+rem Use UTF-8 before WinGet writes localized text to the log.
+for /f "tokens=2 delims=:" %%A in ('chcp') do for /f %%B in ("%%A") do set "originalCodePage=%%B"
+chcp 65001 > nul
 > "%log%" echo Powerset setup, mode %mode%
 
 "%SystemRoot%\System32\where.exe" /q winget.exe
@@ -54,9 +57,7 @@ if errorlevel 1 (
 set "installer=%~dp0install.ps1"
 if exist "%installer%" goto :configure
 echo Downloading the Powerset download script from GitHub...
-"%SystemRoot%\System32\curl.exe" --fail --location --retry 2 --silent --show-error --output "%work%\download-powerset.ps1" "https://raw.githubusercontent.com/kimdeokha-project/Powerset/main/scripts/download-powerset.ps1" >> "%log%" 2>&1
-if errorlevel 1 goto :payload_failed
-"%pwsh%" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$PSStyle.OutputRendering = 'PlainText'; & $env:pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File (Join-Path $env:work 'download-powerset.ps1') 2>&1 | Tee-Object -FilePath $env:log -Append; exit $LASTEXITCODE"
+"%pwsh%" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$PSStyle.OutputRendering = 'PlainText'; $download = Join-Path $env:work 'download-powerset.ps1'; try { Invoke-WebRequest 'https://raw.githubusercontent.com/kimdeokha-project/Powerset/main/scripts/download-powerset.ps1' -OutFile $download -MaximumRetryCount 2 -ErrorAction Stop } catch { ('GitHub download failed: ' + $_.Exception.Message) | Tee-Object -FilePath $env:log -Append; exit 1 }; & $env:pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File $download 2>&1 | Tee-Object -FilePath $env:log -Append; exit $LASTEXITCODE"
 if errorlevel 1 goto :payload_failed
 set "installer=%work%\install.ps1"
 if not exist "%installer%" goto :payload_failed
@@ -74,13 +75,10 @@ echo Could not download Powerset settings from GitHub. See "%log%".
 set "failed=1"
 
 :finish
-rem PowerShell and WinGet write UTF-8 to the redirected log.
-for /f "tokens=2 delims=:" %%A in ('chcp') do for /f %%B in ("%%A") do set "originalCodePage=%%B"
-chcp 65001 > nul
-if "%failed%"=="1" type "%log%"
 if defined originalCodePage chcp %originalCodePage% > nul
 if "%failed%"=="0" echo Powerset finished. Reopen Windows Terminal and run nvim once.
-if "%failed%"=="1" echo Powerset finished with incomplete steps. See "%log%".
+if "%failed%"=="1" echo Powerset finished with incomplete steps.
+echo Full setup log: "%log%"
 pause
 exit /b %failed%
 
