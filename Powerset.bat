@@ -1,5 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+set "POWERSET_REINSTALL_PACKAGES="
+if /i "%~1"=="--reinstall-packages" set "POWERSET_REINSTALL_PACKAGES=1"
 echo Powerset
 "%SystemRoot%\System32\choice.exe" /c 12Q /n /m "[1] Install  [2] Update  [Q] Quit: "
 set "mode=%errorlevel%"
@@ -17,7 +19,11 @@ set "failed=0"
 if errorlevel 1 goto :no_winget
 echo Updating WinGet source. Details: "%log%"
 winget.exe source update --name winget --disable-interactivity >> "%log%" 2>&1
-if errorlevel 1 echo Source update failed. Trying packages with the existing source.
+if errorlevel 1 (
+    echo Source update failed. Trying packages with the existing source.
+) else (
+    echo WinGet source update complete.
+)
 call :package Microsoft.PowerShell
 call :package Microsoft.WindowsTerminal
 call :package JanDeDobbeleer.OhMyPosh
@@ -37,6 +43,7 @@ if exist "%pwsh%" goto :verify_powershell
 set "pwsh=pwsh.exe"
 
 :verify_powershell
+echo Checking PowerShell 7...
 "%pwsh%" -NoLogo -NoProfile -Command "if ($PSVersionTable.PSVersion.Major -lt 7) { exit 1 }" >> "%log%" 2>&1
 if errorlevel 1 (
     echo PowerShell 7 could not start. See "%log%".
@@ -46,10 +53,10 @@ if errorlevel 1 (
 
 set "installer=%~dp0install.ps1"
 if exist "%installer%" goto :configure
-echo Downloading the latest Powerset settings...
-"%SystemRoot%\System32\curl.exe" --fail --location --retry 2 --output "%work%\Powerset.zip" "https://github.com/kimdeokha-project/Powerset/releases/latest/download/Powerset.zip" >> "%log%" 2>&1
+echo Downloading the Powerset download script from GitHub...
+"%SystemRoot%\System32\curl.exe" --fail --location --retry 2 --silent --show-error --output "%work%\download-powerset.ps1" "https://raw.githubusercontent.com/kimdeokha-project/Powerset/main/scripts/download-powerset.ps1" >> "%log%" 2>&1
 if errorlevel 1 goto :payload_failed
-"%SystemRoot%\System32\tar.exe" -xf "%work%\Powerset.zip" -C "%work%" >> "%log%" 2>&1
+"%pwsh%" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$PSStyle.OutputRendering = 'PlainText'; & $env:pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File (Join-Path $env:work 'download-powerset.ps1') 2>&1 | Tee-Object -FilePath $env:log -Append; exit $LASTEXITCODE"
 if errorlevel 1 goto :payload_failed
 set "installer=%work%\install.ps1"
 if not exist "%installer%" goto :payload_failed
@@ -58,19 +65,19 @@ if not exist "%installer%" goto :payload_failed
 set "update="
 if "%mode%"=="2" set "update=-Update"
 echo Applying Powerset settings. Details: "%log%"
-"%pwsh%" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%installer%" -PrerequisitesAttempted %update% >> "%log%" 2>&1
+"%pwsh%" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$PSStyle.OutputRendering = 'PlainText'; & $env:pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File $env:installer -PrerequisitesAttempted %update% 2>&1 | Tee-Object -FilePath $env:log -Append; exit $LASTEXITCODE"
 if errorlevel 1 set "failed=1"
 goto :finish
 
 :payload_failed
-echo Could not download or extract Powerset.zip.
+echo Could not download Powerset settings from GitHub. See "%log%".
 set "failed=1"
 
 :finish
 rem PowerShell and WinGet write UTF-8 to the redirected log.
 for /f "tokens=2 delims=:" %%A in ('chcp') do for /f %%B in ("%%A") do set "originalCodePage=%%B"
 chcp 65001 > nul
-type "%log%"
+if "%failed%"=="1" type "%log%"
 if defined originalCodePage chcp %originalCodePage% > nul
 if "%failed%"=="0" echo Powerset finished. Reopen Windows Terminal and run nvim once.
 if "%failed%"=="1" echo Powerset finished with incomplete steps. See "%log%".
@@ -83,19 +90,48 @@ pause
 exit /b 1
 
 :package
+set "installOption=--force"
+if defined POWERSET_REINSTALL_PACKAGES goto :install_package_start
+set "installOption=--no-upgrade"
 echo Checking %~1...
 call :installed "%~1"
-if not errorlevel 1 exit /b 0
-echo Installing %~1...
-winget.exe install --id "%~1" --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --no-upgrade >> "%log%" 2>&1
-if not errorlevel 1 exit /b 0
+if not errorlevel 1 (
+    echo Already installed: %~1
+    exit /b 0
+)
+:install_package_start
+set "busyRetries=8"
+set "retried=0"
+:install_package
+echo Installing %~1. Waiting for WinGet to finish...
+winget.exe install --id "%~1" --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity %installOption% >> "%log%" 2>&1
+set "installExit=%errorlevel%"
+if "%installExit%"=="0" goto :package_installed
+if defined POWERSET_REINSTALL_PACKAGES goto :check_install_error
 call :installed "%~1"
-if not errorlevel 1 exit /b 0
+if not errorlevel 1 goto :package_installed
+:check_install_error
+rem WinGet maps MSI 1618 to 0x8A150102 (signed decimal below).
+if "%installExit%"=="1618" goto :installer_busy
+if "%installExit%"=="-1978334974" goto :installer_busy
+if "%retried%"=="1" goto :package_failed
+set "retried=1"
 echo Retrying %~1...
-winget.exe install --id "%~1" --exact --source winget --accept-package-agreements --accept-source-agreements --silent --disable-interactivity --no-upgrade >> "%log%" 2>&1
-if not errorlevel 1 exit /b 0
-call :installed "%~1"
-if not errorlevel 1 exit /b 0
+goto :install_package
+
+:installer_busy
+if "%busyRetries%"=="0" goto :package_failed
+echo Another Windows installation is running. Retrying %~1 in 15 seconds...
+>> "%log%" echo Another Windows installation is running. Retrying %~1 in 15 seconds...
+set /a busyRetries-=1
+"%SystemRoot%\System32\timeout.exe" /t 15 /nobreak > nul
+goto :install_package
+
+:package_installed
+echo Installed: %~1
+exit /b 0
+
+:package_failed
 echo Could not install %~1. Continuing with other packages.
 >> "%log%" echo Could not install %~1.
 set "failed=1"

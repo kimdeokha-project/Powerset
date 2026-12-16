@@ -5,10 +5,10 @@ Install-WingetPackage 'Neovim.Neovim'
 Install-WingetPackage 'JesseDuffield.lazygit'
 Install-WingetPackage 'tree-sitter.tree-sitter-cli'
 # LazyVim detects GCC and MSVC for Tree-sitter on Windows.
-if (-not (Get-Command gcc,cl -ErrorAction SilentlyContinue)) {
+if ($env:POWERSET_REINSTALL_PACKAGES -eq '1' -or -not (Get-Command gcc,cl -ErrorAction SilentlyContinue)) {
     Install-WingetPackage 'BrechtSanders.WinLibs.POSIX.UCRT'
 }
-if (-not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
+if ($env:POWERSET_REINSTALL_PACKAGES -eq '1' -or -not (Get-Command npm.cmd -ErrorAction SilentlyContinue)) {
     Install-WingetPackage 'OpenJS.NodeJS.LTS'
 }
 

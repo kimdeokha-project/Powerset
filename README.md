@@ -8,13 +8,15 @@ Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나
 
 다운로드한 `Powerset.bat`를 더블클릭합니다. 배치 파일이 WinGet(App Installer)으로 PowerShell 7을 설치하고 실행을 확인합니다. 설치 기록은 화면에 표시된 `%LOCALAPPDATA%\Powerset\Setup\...\setup.log`에 남습니다.
 
+이미 설치된 패키지의 재설치를 테스트하려면 다운로드한 BAT가 있는 폴더에서 `.\Powerset.bat --reinstall-packages`를 실행하고 `1`을 선택합니다. 재설치에는 WinGet이 제공하는 최신 버전이 사용될 수 있습니다.
+
 | 상황 | 선택 | 동작 |
 |---|---|---|
 | 처음 설치 | `1` Install | 필요한 도구를 준비하고 최신 환경을 구성 |
 | 기존 설치 업데이트 | `2` Update | 빠진 도구만 설치하고 프로젝트 설정을 최신본으로 적용 |
 
 1. WinGet의 `winget` 원본을 갱신합니다. PowerShell 7, Windows Terminal, Oh My Posh, Git for Windows를 순서대로 확인하고 빠진 패키지를 설치합니다.
-2. PowerShell 7 실행을 확인하고 최신 릴리스의 `Powerset.zip`을 내려받아 압축을 풉니다. 배치 파일 옆에 `install.ps1`이 있으면 해당 설정을 사용합니다.
+2. PowerShell 7 실행을 확인한 뒤 GitHub의 최신 `main` 커밋에서 필요한 설치 파일을 개별 다운로드합니다. 배치 파일 옆에 `install.ps1`이 있으면 해당 설정을 사용합니다.
 3. PowerShell 7에서 프로필과 Git 트리 도구를 구성한 뒤 Yazi와 검색 도구, Windows Terminal 단축키와 글꼴, Neovim과 LazyVim 설정을 차례대로 적용합니다.
 4. 설치가 완료되면 Windows Terminal을 다시 열고 PowerShell 7 탭에서 `nvim`을 한 번 실행합니다. LazyVim 플러그인과 Tree-sitter 파서는 이때 설치됩니다.
 
@@ -328,7 +330,7 @@ codex
 git archive --format=zip --output="$env:TEMP\Powerset.zip" HEAD README.md Powerset.bat Install-Powerset.cmd Update-Powerset.cmd install.ps1 config modules scripts
 ```
 
-같은 커밋에 버전 태그를 지정하고 [GitHub Releases](https://github.com/kimdeokha-project/Powerset/releases)에 `Powerset.bat`와 `Powerset.zip`을 첨부합니다. 실행기는 최신 릴리스에서 `Powerset.zip`을 찾습니다.
+같은 커밋에 버전 태그를 지정하고 [GitHub Releases](https://github.com/kimdeokha-project/Powerset/releases)에 `Powerset.bat`와 `Powerset.zip`을 첨부합니다. 단독 BAT는 GitHub의 최신 `main`에서 설치 파일을 내려받습니다.
 
 ## 저장소 구조
 

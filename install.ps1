@@ -16,6 +16,7 @@ if (-not $PrerequisitesAttempted) { Install-WingetPackage 'JanDeDobbeleer.OhMyPo
 foreach ($step in 'setup-powershell.ps1', 'setup-git-tree.ps1', 'setup-terminal-workspace.ps1',
     'setup-terminal-font.ps1', 'setup-neovim.ps1') {
     try {
+        Write-Host "Running $step ..."
         & (Join-Path $scripts $step)
     } catch {
         $message = "${step}: $($_.Exception.Message)"
