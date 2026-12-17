@@ -4,21 +4,12 @@ Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나
 
 ## 빠른 설치 및 업데이트
 
-[Powerset-Setup.exe 다운로드](https://github.com/kimdeokha-project/Powerset/releases/latest/download/Powerset-Setup.exe)
+[main 소스코드 ZIP 다운로드](https://github.com/kimdeokha-project/Powerset/archive/refs/heads/main.zip)
 
-다운로드한 `Powerset-Setup.exe`를 실행하고 첫 화면에서 설치 또는 업데이트를 선택합니다. 진행 상황과 결과는 같은 창에서 확인하고 복사할 수 있습니다. PowerShell 7과 외부 도구는 WinGet(App Installer)으로 설치하므로 인터넷 연결이 필요합니다. 전체 기록은 화면에 표시된 `%LOCALAPPDATA%\Powerset\Setup\...\setup.log`에 남습니다.
+ZIP을 풀거나 저장소를 클론한 뒤 소스 폴더의 `Powerset.bat`를 실행하고 `1`을 선택합니다. 갱신할 때는 최신 소스를 받은 뒤 `2`를 선택합니다. 전체 기록은 화면에 표시된 `%LOCALAPPDATA%\Powerset\Setup\...\setup.log`에 남습니다.
 
-설치 완료 후 같은 EXE를 다시 실행하면 마지막으로 설치한 버전과 최신 GitHub 릴리스를 비교합니다. 새 버전이 있으면 버전 번호를 표시하고 승인 후 다운로드합니다. 최신 상태라면 설정과 패키지를 그대로 두고 종료합니다. 설치에 실패한 버전은 다시 실행할 수 있습니다.
-
-이미 설치된 패키지의 재설치를 테스트하려면 설치 후 PowerShell에서 `& "$env:LOCALAPPDATA\Powerset\Installer\Powerset.bat" --reinstall-packages`를 실행하고 `1`을 선택합니다. 재설치에는 WinGet이 제공하는 최신 버전이 사용될 수 있습니다.
-
-| 상황 | 선택 | 동작 |
-|---|---|---|
-| 처음 설치 | Install Powerset | 필요한 도구를 준비하고 환경을 구성 |
-| 기존 설치 업데이트 | Update an existing installation | 빠진 도구만 설치하고 프로젝트 설정을 갱신 |
-
-1. 설치 프로그램은 WinGet 실행을 확인합니다. WinGet이 없으면 App Installer 등록을 시도하고, 필요한 경우 관리자 권한 확인 후 Microsoft의 WinGet 복구 도구를 실행합니다. 이후 `winget` 원본을 갱신하고 PowerShell 7, Windows Terminal, Oh My Posh, Git for Windows 중 빠진 패키지를 설치합니다.
-2. PowerShell 7 실행을 확인한 뒤 설치 프로그램에 포함된 `install.ps1`과 설정 파일을 사용합니다. 단독 BAT를 실행하면 GitHub에서 설치 파일을 내려받습니다.
+1. BAT가 WinGet을 확인합니다. 필요하면 App Installer를 등록하거나 관리자 승인 후 복구한 뒤, PowerShell 7과 외부 도구 중 빠진 패키지를 설치합니다.
+2. PowerShell 7로 소스 폴더의 `install.ps1`과 설정 파일을 적용합니다. 외부 도구와 글꼴을 받으려면 인터넷 연결이 필요합니다.
 3. PowerShell 7에서 프로필과 Git 트리 도구를 구성한 뒤 Yazi와 검색 도구, Windows Terminal 단축키와 글꼴, Neovim과 LazyVim 설정을 차례대로 적용합니다.
 4. 설치가 완료되면 Windows Terminal을 다시 열고 PowerShell 7 탭에서 `nvim`을 한 번 실행합니다. LazyVim 플러그인과 Tree-sitter 파서는 이때 설치됩니다.
 
@@ -69,7 +60,7 @@ winget install --id JanDeDobbeleer.OhMyPosh --exact --source winget
 
 설치 후 Windows Terminal의 PowerShell 7 탭에서 나머지 명령을 실행합니다.
 
-EXE는 내장된 Microsoft `Cascadia Code NF`를 현재 사용자에게 설치하고 Windows Terminal의 PowerShell 7 프로필에 11pt로 적용합니다. 설치 후 Windows Terminal을 완전히 닫았다 다시 엽니다.
+설정 스크립트는 Microsoft `Cascadia Code NF`가 없으면 다운로드해 현재 사용자에게 설치하고 Windows Terminal의 PowerShell 7 프로필에 11pt로 적용합니다. 설치 후 Windows Terminal을 완전히 닫았다 다시 엽니다.
 
 ## 설치 문제 해결: 도구가 없거나 프롬프트가 기본 모양일 때
 
@@ -323,16 +314,6 @@ codex
 - Windows Terminal: `%LOCALAPPDATA%\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json.*.bak`
 
 복구하려면 터미널을 종료하고 원하는 백업 파일을 원래 파일명으로 복사합니다.
-
-## 새 릴리스 만들기
-
-배포할 커밋을 체크아웃하고 아래 명령으로 `Powerset.zip`을 만듭니다.
-
-```powershell
-git archive --format=zip --output="$env:TEMP\Powerset.zip" HEAD README.md Powerset.bat Install-Powerset.cmd Update-Powerset.cmd install.ps1 config modules scripts
-```
-
-`main`에서 `.github/release-version`을 갱신하면 GitHub Actions가 Inno Setup으로 `Powerset-Setup.exe`를 만들고 기존 BAT·ZIP 파일과 함께 [GitHub Releases](https://github.com/kimdeokha-project/Powerset/releases)에 게시합니다.
 
 ## 저장소 구조
 
