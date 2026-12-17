@@ -25,6 +25,9 @@ Source: "..\modules\*"; DestDir: "{app}\modules"; Flags: ignoreversion recursesu
 Filename: "{app}\release.ini"; Section: "Powerset"; Key: "Version"; String: "{#PowersetVersion}"
 
 [Code]
+const
+  EM_SCROLLCARET = $00B7;
+
 var
   ModePage: TInputOptionWizardPage;
   ProgressLog: TNewMemo;
@@ -70,8 +73,6 @@ begin
 end;
 
 procedure AppendSetupOutput(const S: String; const Error, FirstLine: Boolean);
-const
-  EM_SCROLLCARET = $00B7;
 begin
   Log(S);
   ProgressLog.Lines.Add(S);
