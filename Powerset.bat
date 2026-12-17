@@ -28,8 +28,15 @@ for /f "tokens=2 delims=:" %%A in ('chcp') do for /f %%B in ("%%A") do set "orig
 chcp 65001 > nul
 > "%log%" echo Powerset setup, mode %mode%
 
-"%SystemRoot%\System32\where.exe" /q winget.exe
-if errorlevel 1 goto :no_winget
+winget.exe --version >> "%log%" 2>&1
+if "%errorlevel%"=="0" goto :winget_ready
+if not exist "%~dp0scripts\ensure-winget.ps1" goto :no_winget
+echo Preparing WinGet. Windows may ask for administrator approval...
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\ensure-winget.ps1" -RepairLog "%work%\winget-repair.log" >> "%log%" 2>&1
+if not "%errorlevel%"=="0" goto :no_winget
+echo WinGet is ready.
+
+:winget_ready
 echo Updating WinGet source. Details: "%log%"
 winget.exe source update --name winget --disable-interactivity >> "%log%" 2>&1
 if errorlevel 1 (
@@ -75,8 +82,10 @@ if not exist "%installer%" goto :payload_failed
 :configure
 set "update="
 if "%mode%"=="2" set "update=-Update"
+set "powersetVersion="
+if exist "%~dp0release.ini" for /f "usebackq tokens=1,2 delims==" %%A in ("%~dp0release.ini") do if /i "%%A"=="Version" set "powersetVersion=%%B"
 echo Applying Powerset settings. Details: "%log%"
-"%pwsh%" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$PSStyle.OutputRendering = 'PlainText'; & $env:pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File $env:installer -PrerequisitesAttempted %update% 2>&1 | Tee-Object -FilePath $env:log -Append; exit $LASTEXITCODE"
+"%pwsh%" -NoLogo -NoProfile -ExecutionPolicy Bypass -Command "$PSStyle.OutputRendering = 'PlainText'; & $env:pwsh -NoLogo -NoProfile -ExecutionPolicy Bypass -File $env:installer -PrerequisitesAttempted %update% 2>&1 | Tee-Object -FilePath $env:log -Append; $result = $LASTEXITCODE; if ($result -eq 0 -and $env:failed -eq '0' -and $env:powersetVersion) { try { [IO.File]::WriteAllText((Join-Path $env:LOCALAPPDATA 'Powerset\installed-version.txt'), $env:powersetVersion) } catch { ('Could not save the installed version: ' + $_.Exception.Message) | Tee-Object -FilePath $env:log -Append; exit 1 } }; exit $result"
 if errorlevel 1 set "failed=1"
 goto :finish
 
