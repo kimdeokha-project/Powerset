@@ -4,7 +4,7 @@ Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나
 
 ## 빠른 설치 및 업데이트
 
-[main 소스코드 ZIP 다운로드](https://github.com/kimdeokha-project/Powerset/archive/refs/heads/main.zip)
+[Powerset-Setup.exe 다운로드](https://github.com/kimdeokha-project/Powerset/releases/latest/download/Powerset-Setup.exe) (Cascadia Code NF 글꼴 포함) · [Powerset.bat 다운로드](https://github.com/kimdeokha-project/Powerset/releases/latest/download/Powerset.bat) · [main 소스코드 ZIP 다운로드](https://github.com/kimdeokha-project/Powerset/archive/refs/heads/main.zip)
 
 ZIP을 풀거나 저장소를 클론한 뒤 소스 폴더의 `Powerset.bat`를 실행하고 `1`을 선택합니다. 갱신할 때는 최신 소스를 받은 뒤 `2`를 선택합니다. 전체 기록은 화면에 표시된 `%LOCALAPPDATA%\Powerset\Setup\...\setup.log`에 남습니다.
 

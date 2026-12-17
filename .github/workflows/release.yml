@@ -46,5 +46,30 @@ jobs:
           git archive --format=zip --output=dist/Powerset.zip HEAD `
             README.md Powerset.bat Install-Powerset.cmd Update-Powerset.cmd install.ps1 config modules scripts
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          # Create and push the tag explicitly: release asset URLs return 404 when the tag is missing.
+          git ls-remote --exit-code --tags origin "refs/tags/$version" | Out-Null
+          if ($LASTEXITCODE -eq 0) { throw "Tag $version already exists on GitHub. Bump .github/release-version." }
+          git tag $version $env:GITHUB_SHA
+          git push origin "refs/tags/${version}:refs/tags/$version"
+          if ($LASTEXITCODE -ne 0) { throw "Could not push tag $version." }
           gh release create $version dist/Powerset-Setup.exe dist/Powerset.bat dist/Powerset.cmd dist/Powerset.zip `
-            --target $env:GITHUB_SHA --title "Powerset $version" --generate-notes --latest
+            --verify-tag --title "Powerset $version" --generate-notes --latest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify public downloads
+        run: |
+          $version = (Get-Content .github/release-version -Raw).Trim()
+          $repository = 'https://github.com/${{ github.repository }}'
+          foreach ($asset in 'Powerset-Setup.exe', 'Powerset.bat', 'Powerset.cmd', 'Powerset.zip') {
+            foreach ($url in "$repository/releases/download/$version/$asset", "$repository/releases/latest/download/$asset") {
+              $ok = $false
+              foreach ($attempt in 1..6) {
+                # Anonymous request, the same as a browser on a new computer.
+                $code = & curl.exe -sL -o NUL -w '%{http_code}' $url
+                if ($code -eq '200') { $ok = $true; break }
+                Write-Host "$url returned $code (attempt $attempt)"
+                Start-Sleep -Seconds 10
+              }
+              if (-not $ok) { throw "Public download failed: $url" }
+              Write-Host "OK $url"
+            }
+          }
