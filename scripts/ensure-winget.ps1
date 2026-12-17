@@ -40,7 +40,7 @@ try {
 $repair = $repair.Replace('__REPAIR_LOG__', $RepairLog.Replace("'", "''"))
 $command = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($repair))
 Write-Host 'Windows may ask for administrator approval to install or repair WinGet.'
-$process = Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -Wait -PassThru `
+$process = Start-Process -FilePath (Join-Path $PSHOME 'powershell.exe') -Verb RunAs -WindowStyle Hidden -Wait -PassThru `
     -ArgumentList '-NoLogo', '-NoProfile', '-EncodedCommand', $command
 if ($process.ExitCode -ne 0) {
     throw "WinGet repair failed (exit $($process.ExitCode)). See '$RepairLog'."

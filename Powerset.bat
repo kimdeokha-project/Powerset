@@ -1,5 +1,7 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if "%~1"=="--installer-install" goto :setup
+if "%~1"=="--installer-update" goto :setup
 if defined POWERSET_SETUP_SHELL goto :setup
 set "POWERSET_SETUP_SHELL=1"
 set "reinstallArg="
@@ -13,11 +15,20 @@ set "POWERSET_SETUP_SHELL="
 set "POWERSET_REINSTALL_PACKAGES="
 if /i "%~1"=="--reinstall-packages" set "POWERSET_REINSTALL_PACKAGES=1"
 echo Powerset
+if "%~1"=="--installer-install" (
+    set "mode=1"
+    goto :start
+)
+if "%~1"=="--installer-update" (
+    set "mode=2"
+    goto :start
+)
 "%SystemRoot%\System32\choice.exe" /c 12Q /n /m "[1] Install  [2] Update  [Q] Quit: "
 set "mode=%errorlevel%"
 if "%mode%"=="3" exit /b 0
 if not "%mode%"=="1" if not "%mode%"=="2" exit /b 1
 
+:start
 set "work=%LOCALAPPDATA%\Powerset\Setup\%RANDOM%-%RANDOM%"
 mkdir "%work%"
 if errorlevel 1 goto :work_failed
@@ -139,7 +150,7 @@ if "%busyRetries%"=="0" goto :package_failed
 echo Another Windows installation is running. Retrying %~1 in 15 seconds...
 >> "%log%" echo Another Windows installation is running. Retrying %~1 in 15 seconds...
 set /a busyRetries-=1
-"%SystemRoot%\System32\timeout.exe" /t 15 /nobreak > nul
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -Command "Start-Sleep -Seconds 15"
 goto :install_package
 
 :package_installed

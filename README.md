@@ -6,7 +6,7 @@ Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나
 
 [Powerset-Setup.exe 다운로드](https://github.com/kimdeokha-project/Powerset/releases/latest/download/Powerset-Setup.exe)
 
-다운로드한 `Powerset-Setup.exe`를 실행하고 설치 콘솔에서 `1`을 선택합니다. 설치 파일에 Powerset 설정이 포함되어 있습니다. PowerShell 7과 외부 도구는 WinGet(App Installer)으로 설치하므로 인터넷 연결이 필요합니다. 설치 기록은 화면에 표시된 `%LOCALAPPDATA%\Powerset\Setup\...\setup.log`에 남습니다.
+다운로드한 `Powerset-Setup.exe`를 실행하고 첫 화면에서 설치 또는 업데이트를 선택합니다. 진행 상황과 결과는 같은 창에서 확인하고 복사할 수 있습니다. PowerShell 7과 외부 도구는 WinGet(App Installer)으로 설치하므로 인터넷 연결이 필요합니다. 전체 기록은 화면에 표시된 `%LOCALAPPDATA%\Powerset\Setup\...\setup.log`에 남습니다.
 
 설치 완료 후 같은 EXE를 다시 실행하면 마지막으로 설치한 버전과 최신 GitHub 릴리스를 비교합니다. 새 버전이 있으면 버전 번호를 표시하고 승인 후 다운로드합니다. 최신 상태라면 설정과 패키지를 그대로 두고 종료합니다. 설치에 실패한 버전은 다시 실행할 수 있습니다.
 
@@ -14,8 +14,8 @@ Windows에서 PowerShell 7, Windows Terminal, Oh My Posh, Yazi, Neovim을 하나
 
 | 상황 | 선택 | 동작 |
 |---|---|---|
-| 처음 설치 | `1` Install | 필요한 도구를 준비하고 최신 환경을 구성 |
-| 기존 설치 업데이트 | `2` Update | 빠진 도구만 설치하고 프로젝트 설정을 최신본으로 적용 |
+| 처음 설치 | Install Powerset | 필요한 도구를 준비하고 환경을 구성 |
+| 기존 설치 업데이트 | Update an existing installation | 빠진 도구만 설치하고 프로젝트 설정을 갱신 |
 
 1. 설치 프로그램은 WinGet 실행을 확인합니다. WinGet이 없으면 App Installer 등록을 시도하고, 필요한 경우 관리자 권한 확인 후 Microsoft의 WinGet 복구 도구를 실행합니다. 이후 `winget` 원본을 갱신하고 PowerShell 7, Windows Terminal, Oh My Posh, Git for Windows 중 빠진 패키지를 설치합니다.
 2. PowerShell 7 실행을 확인한 뒤 설치 프로그램에 포함된 `install.ps1`과 설정 파일을 사용합니다. 단독 BAT를 실행하면 GitHub에서 설치 파일을 내려받습니다.
