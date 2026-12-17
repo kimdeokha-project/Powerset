@@ -12,26 +12,54 @@ $missing = @($styles.Keys | Where-Object {
 })
 
 if ($missing.Count) {
-    $download = New-TemporaryFile
+    Add-Type -Namespace Powerset -Name FontRegistration -MemberDefinition @'
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    public static extern int AddFontResource(string fileName);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern IntPtr SendMessageTimeout(IntPtr window, uint message, UIntPtr wParam,
+        IntPtr lParam, uint flags, uint timeout, out UIntPtr result);
+'@
+    $bundled = Join-Path (Split-Path -Parent $PSScriptRoot) 'fonts\CascadiaCodeNF'
+    $download = $null
+    $archive = $null
     try {
-        Invoke-WebRequest 'https://github.com/microsoft/cascadia-code/releases/download/v2407.24/CascadiaCode-2407.24.zip' -OutFile $download.FullName
-        if ((Get-FileHash -LiteralPath $download.FullName).Hash -ne 'E67A68EE3386DB63F48B9054BD196EA752BC6A4EBB4DF35ADCE6733DA50C8474') {
-            throw 'Cascadia Code archive checksum mismatch.'
+        if (Test-Path -LiteralPath $bundled -PathType Container) {
+            Write-Host "Installing bundled $face fonts ..."
+        } else {
+            Write-Host "Downloading $face fonts ..."
+            $download = New-TemporaryFile
+            Invoke-WebRequest 'https://github.com/microsoft/cascadia-code/releases/download/v2407.24/CascadiaCode-2407.24.zip' -OutFile $download.FullName
+            if ((Get-FileHash -LiteralPath $download.FullName).Hash -ne 'E67A68EE3386DB63F48B9054BD196EA752BC6A4EBB4DF35ADCE6733DA50C8474') {
+                throw 'Cascadia Code archive checksum mismatch.'
+            }
+            $archive = [IO.Compression.ZipFile]::OpenRead($download.FullName)
         }
         New-Item -ItemType Directory -Path $fontDirectory -Force | Out-Null
         if (-not (Test-Path -LiteralPath $registry)) { New-Item -Path $registry | Out-Null }
-        $archive = [IO.Compression.ZipFile]::OpenRead($download.FullName)
-        try {
-            foreach ($style in $missing) {
-                $name = "CascadiaCodeNF-$style.ttf"
-                $file = Join-Path $fontDirectory $name
-                if (-not (Test-Path -LiteralPath $file)) {
+        foreach ($style in $missing) {
+            $name = "CascadiaCodeNF-$style.ttf"
+            $file = Join-Path $fontDirectory $name
+            if (-not (Test-Path -LiteralPath $file)) {
+                if ($archive) {
                     [IO.Compression.ZipFileExtensions]::ExtractToFile($archive.GetEntry("ttf/static/$name"), $file)
+                } else {
+                    Copy-Item -LiteralPath (Join-Path $bundled $name) -Destination $file
                 }
-                New-ItemProperty -LiteralPath $registry -Name "$face $($styles[$style]) (TrueType)" -Value $file -PropertyType String -Force | Out-Null
             }
-        } finally { $archive.Dispose() }
-    } finally { Remove-Item -LiteralPath $download.FullName -Force }
+            if ([Powerset.FontRegistration]::AddFontResource($file) -eq 0) {
+                throw "Windows could not load $face ($style) from '$file'."
+            }
+            New-ItemProperty -LiteralPath $registry -Name "$face $($styles[$style]) (TrueType)" -Value $file -PropertyType String -Force | Out-Null
+        }
+        # Notify running Windows applications that the session font table changed.
+        $result = [UIntPtr]::Zero
+        [Powerset.FontRegistration]::SendMessageTimeout(
+            [IntPtr]0xffff, 0x001D, [UIntPtr]::Zero, [IntPtr]::Zero, 2, 100, [ref]$result) | Out-Null
+    } finally {
+        if ($archive) { $archive.Dispose() }
+        if ($download) { Remove-Item -LiteralPath $download.FullName -Force }
+    }
 }
 
 $helper = Join-Path (Split-Path -Parent $PSScriptRoot) 'modules\Powerset\Get-TerminalSettingsPath.ps1'

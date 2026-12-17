@@ -24,6 +24,22 @@ jobs:
           $dist = New-Item -ItemType Directory -Path dist
           Copy-Item Powerset.bat dist/Powerset.bat
           Copy-Item Powerset.bat dist/Powerset.cmd
+          $fontZip = Join-Path $env:RUNNER_TEMP 'CascadiaCode-2407.24.zip'
+          Invoke-WebRequest 'https://github.com/microsoft/cascadia-code/releases/download/v2407.24/CascadiaCode-2407.24.zip' -OutFile $fontZip
+          if ((Get-FileHash -LiteralPath $fontZip).Hash -ne 'E67A68EE3386DB63F48B9054BD196EA752BC6A4EBB4DF35ADCE6733DA50C8474') {
+            throw 'Cascadia Code archive checksum mismatch.'
+          }
+          $fonts = New-Item -ItemType Directory -Path dist/CascadiaCodeNF
+          $archive = [IO.Compression.ZipFile]::OpenRead($fontZip)
+          try {
+            foreach ($style in 'Regular', 'Bold', 'Italic', 'BoldItalic') {
+              $name = "CascadiaCodeNF-$style.ttf"
+              [IO.Compression.ZipFileExtensions]::ExtractToFile(
+                $archive.GetEntry("ttf/static/$name"), (Join-Path $fonts.FullName $name))
+            }
+          } finally { $archive.Dispose() }
+          Invoke-WebRequest 'https://raw.githubusercontent.com/microsoft/cascadia-code/v2407.24/LICENSE' `
+            -OutFile (Join-Path $fonts.FullName 'LICENSE.txt')
           $compiler = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           & $compiler "/O$($dist.FullName)" "/DPowersetVersion=$($version.Substring(1))" installer/Powerset.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -20,6 +20,7 @@ Source: "..\install.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\scripts\*"; DestDir: "{app}\scripts"; Flags: ignoreversion recursesubdirs
 Source: "..\config\*"; DestDir: "{app}\config"; Flags: ignoreversion recursesubdirs
 Source: "..\modules\*"; DestDir: "{app}\modules"; Flags: ignoreversion recursesubdirs
+Source: "..\dist\CascadiaCodeNF\*"; DestDir: "{app}\fonts\CascadiaCodeNF"; Flags: ignoreversion
 
 [INI]
 Filename: "{app}\release.ini"; Section: "Powerset"; Key: "Version"; String: "{#PowersetVersion}"
